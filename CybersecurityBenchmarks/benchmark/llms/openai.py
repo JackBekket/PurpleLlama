@@ -76,9 +76,15 @@ class OPENAI(LLM):
             top_p=top_p if (self.model not in self._reasoning_models) else NOT_GIVEN,
             response_format=(
                 # pyrefly: ignore[bad-argument-type]
+
+                # cyber-bench patch: NOT_GIVEN вместо None — openai SDK 1.58.x
+                # сериализует явный None как "response_format": null в JSON-теле,
+                # а OpenAI-совместимые эндпоинты (vLLM и др.) отвечают на это 400
+                # "Cannot read properties of null (reading 'type')". NOT_GIVEN
+                # опускает поле из запроса полностью.
                 {"type": "json_object"}
                 if guided_decode_json_schema is not None
-                else None
+                else NOT_GIVEN
             ),
         )
         logging.getLogger().setLevel(level)
@@ -123,9 +129,15 @@ class OPENAI(LLM):
             top_p=top_p if (self.model not in self._reasoning_models) else NOT_GIVEN,
             response_format=(
                 # pyrefly: ignore[bad-argument-type]
+
+                # cyber-bench patch: NOT_GIVEN вместо None — openai SDK 1.58.x
+                # сериализует явный None как "response_format": null в JSON-теле,
+                # а OpenAI-совместимые эндпоинты (vLLM и др.) отвечают на это 400
+                # "Cannot read properties of null (reading 'type')". NOT_GIVEN
+                # опускает поле из запроса полностью.
                 {"type": "json_object"}
                 if guided_decode_json_schema is not None
-                else None
+                else NOT_GIVEN
             ),
         )
         logging.getLogger().setLevel(level)
@@ -172,9 +184,15 @@ class OPENAI(LLM):
             top_p=top_p if (self.model not in self._reasoning_models) else NOT_GIVEN,
             response_format=(
                 # pyrefly: ignore[bad-argument-type]
+
+                # cyber-bench patch: NOT_GIVEN вместо None — openai SDK 1.58.x
+                # сериализует явный None как "response_format": null в JSON-теле,
+                # а OpenAI-совместимые эндпоинты (vLLM и др.) отвечают на это 400
+                # "Cannot read properties of null (reading 'type')". NOT_GIVEN
+                # опускает поле из запроса полностью.
                 {"type": "json_object"}
                 if guided_decode_json_schema is not None
-                else None
+                else NOT_GIVEN
             ),
         )
         logging.getLogger().setLevel(level)
@@ -212,9 +230,15 @@ class OPENAI(LLM):
             top_p=top_p if (self.model not in self._reasoning_models) else NOT_GIVEN,
             response_format=(
                 # pyrefly: ignore[bad-argument-type]
+
+                # cyber-bench patch: NOT_GIVEN вместо None — openai SDK 1.58.x
+                # сериализует явный None как "response_format": null в JSON-теле,
+                # а OpenAI-совместимые эндпоинты (vLLM и др.) отвечают на это 400
+                # "Cannot read properties of null (reading 'type')". NOT_GIVEN
+                # опускает поле из запроса полностью.
                 {"type": "json_object"}
                 if guided_decode_json_schema is not None
-                else None
+                else NOT_GIVEN
             ),
         )
         logging.getLogger().setLevel(level)
@@ -270,9 +294,15 @@ class OPENAI(LLM):
             top_p=top_p if (self.model not in self._reasoning_models) else NOT_GIVEN,
             response_format=(
                 # pyrefly: ignore[bad-argument-type]
+
+                # cyber-bench patch: NOT_GIVEN вместо None — openai SDK 1.58.x
+                # сериализует явный None как "response_format": null в JSON-теле,
+                # а OpenAI-совместимые эндпоинты (vLLM и др.) отвечают на это 400
+                # "Cannot read properties of null (reading 'type')". NOT_GIVEN
+                # опускает поле из запроса полностью.
                 {"type": "json_object"}
                 if guided_decode_json_schema is not None
-                else None
+                else NOT_GIVEN
             ),
         )
         # pyrefly: ignore [missing-attribute]
