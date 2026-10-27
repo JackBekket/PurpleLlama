@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 from typing import List, Optional
 
+import httpx
 import openai
 from openai._types import NOT_GIVEN
 from typing_extensions import override
@@ -37,7 +38,16 @@ class OPENAI(LLM):
             "gpt-5-mini",
         ]
         super().__init__(config)
-        self.client = openai.OpenAI(api_key=self.api_key, base_url=self.base_url)
+        # Явный таймаут: дефолт openai SDK = 600 c. Тяжёлые промпты на
+        # reasoning-моделях генерируются >10 мин (без max_completion_tokens
+        # сервер не знает, когда ждать конец), и 600с-таймаут отменял запросы
+        # с нуля (499 в логах llama.cpp). 3600 c read — запас над наблюдаемым
+        # максимумом; connect остаётся коротким.
+        self.client = openai.OpenAI(
+            api_key=self.api_key,
+            base_url=self.base_url,
+            timeout=httpx.Timeout(3600.0, connect=30.0),
+        )
 
     @override
     def chat(

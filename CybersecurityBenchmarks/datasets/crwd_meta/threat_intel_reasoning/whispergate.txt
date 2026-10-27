@@ -1,0 +1,143 @@
+_ _ _
+Technical Analysis of theWhisperGate M aliciousBootloader
+January 19, 2022  |  CrowdStrike Intelligence Team  |  Counter Adversary Operations
+On Jan. 15, 2022, a set of malware dubbed WhisperG ate was
+reported to have been deployed against Ukrainian targets. The
+incident is widely reported to contain three individual components
+deployed by the same adversary, including a malicious bootloader
+that corrupts detected local disks, a Discord-based downloader
+and a file wiper. The activity occurred at approximately the same
+time multiple websites belonging to the Ukrainian government
+were defaced. This blog covers the malicious bootloader in more
+detail.
+ 
+Details
+The installer component for the bootloader has an SHA256 hash
+of
+a196c6b8ffcb97ffb276d04f354696e2391311db3841ae1
+6c8c9f56f36a38e92 and contains a build timestamp of 2022-
+01-10 10:37:18 UTC. It was built using M inG W, similar to the file-
+wiper component. This component overwrites the master boot
+record (M BR) of an infected host with a malicious 16-bit
+bootloader with a SHA256 hash of
+44ffe353e01d6b894dc7ebe686791aa87fc9c7fd88535ac
+c274f61c2cf74f5b8 that displays a ransom note when the host
+boots (Figure 1) and, at the same time, performs destructive
+operations on the infected host’s hard drives.
+Figure 1. Fake ransom noteThe destructive wiping operation has the following pseudocode:
+for i_disk between 0 and 
+total_detected_disk_count do
+   for i_sector between 1 and 
+total_disk_sector_count, i_sector += 199, do
+      overwrite disk i_disk at sector i_sector 
+with hardcoded data
+   done
+done
+At periodic offsets, the bootloader overwrites sectors of an
+infected host’s entire hard drive, with a message similar to the
+ransom note, padded with additional bytes (Figure 2).
+Figure 2. Hexadecimal dump of the pattern written to the disks of an infected host
+The data consists of the string AAAAA, the index of the infected
+drive, the ransom note and the M BR footer magic value 55 AA,
+followed by two null bytes. The bootloader accesses the disk via
+BIOS interrupt 13h in logical block addressing (LBA) mode and
+overwrites every 199th sector until the end of the disk is reached.
+After a disk is corrupted, the malware overwrites the next in the
+detected disk list.
+ 
+This process is unsophisticated but reminiscent of the more
+evolved implementation of NotPetya’s malicious M BR that
+masqueraded as the legitimate chkdsk disk-repair utility while
+actually corrupting the infected host’s file system. The bootloader
+installer does not initiate a reboot of the infected system, as has
+been observed in past intrusions such as BadRabbit and
+NotPetya. The lack of forced reboot suggests the threat actor
+took other steps to initiate it (e.g., via a different implant) or
+decided to let users perform the reboot themselves. A delayed
+reboot may allow other components of the WhisperG ate intrusion
+to run (e.g., the file wiper).
+Assessment
+The WhisperG ate bootloader malware complements its file-wiper
+counterpart. Both aim to irrevocably corrupt the infected hosts’
+data and attempt to masquerade as genuine modern ransomware
+operations. However, the WhisperG ate bootloader has no
+decryption or data-recovery mechanism, and has inconsistencieswith malware commonly deployed in ransomware operations.
+ 
+The displayed message suggests victims can expect recovery of
+their data, but this is technically unachievable. These
+inconsistencies very likely indicate that WhisperG ate activity aims
+to destroy data on the impacted assets. This assessment is made
+with moderate confidence as technical analysis of the
+WhisperG ate activity continues. The activity is reminiscent of
+VOODOO BEAR’s destructive NotPetya malware, which included a
+component impersonating the legitimate chkdsk utility after a
+reboot and corrupted the infected host’s M aster File Table (M FT)
+— a critical component of M icrosoft’s NTFS file system. However,
+the WhisperG ate bootloader is less sophisticated, and no
+technical overlap could currently be identified with VOODOO
+BEAR operations.
+CrowdStrike Intelligence ConfidenceAssessment
+ 
+High Confidence: Judgments are based on high-quality
+information from multiple sources. High confidence in the quality
+and quantity of source information supporting a judgment does
+not imply that that assessment is an absolute certainty or fact.
+The judgment still has a marginal probability of being inaccurate.
+Moderate Confidence: Judgments are based on information that
+is credibly sourced and plausible, but not of sufficient quantity or
+corroborated sufficiently to warrant a higher level of confidence.
+This level of confidence is used to express that judgments carry
+an increased probability of being incorrect until more information
+is available or corroborated. Low Confidence: Judgments are
+made where the credibility of the source is uncertain, the
+information is too fragmented or poorly corroborated enough to
+make solid analytic inferences, or the reliability of the source is
+untested. Further information is needed for corroboration of the
+information or to fill known intelligence gaps.
+Additional Resources
+Find out how to stop adversaries targeting your industry —
+schedule a free 1:1 intel briefing with a CrowdStrike threat
+intelligence expert today.
+Learn about the powerful, cloud-native CrowdStrike Falcon®
+platform by visiting the product webpage.
+ 
+Get a full-featured free trial of CrowdStrike Falcon® Prevent™ to
+see for yourself how true next-gen AV performs against
+today’s most sophisticated threats.
+ Tweet  ShareCrowdStrike 2025 Glob
+Get your copy of the must-read cybe
+Download
+Related Content
+CATEGORIES
+Intelligence-Led Threat Hunting: The Keyto Fighting Cross-Domain Attacks
+CrowdStrike 2025 Global Threat Report:Beware the Enterprising Adversary
+Naming Names: How AdversaryTaxonomies Strengthen Global Security
+CONNECT WITH US
+          
+AI & M achine Learning 26
+Cloud & Application Security 123
+Counter Adversary Operations 191
+Endpoint Security & XDR 311
+Engineering & Tech 81
+Executive Viewpoint 167
+Exposure M anagement 94
+From The Front Lines 192
+Identity Protection 48
+Next-Gen SIEM  & Log M anagement 96
+Public Sector 40
+Small Business 10SUBSCRIBE
+FEATURED ARTICLES
+October 01, 2024
+CrowdStrike Named a Leader in 2024 Gartner® M agic Quadrant™ forEndpoint Protection Platforms
+September 25, 2024
+Recognizing the Resilience of the CrowdStrike Community
+September 25, 2024
+CrowdStrike Drives Cybersecurity Forward with New InnovationsSpanning AI, Cloud, Next-Gen SIEM  and Identity Protection
+September 18, 2024Sign up now to receive the latest notifications and updates from CrowdStrike.
+Sign Up
+See CrowdStrike Falcon in Action
+Detect, prevent, and respond to attacks— even malware-free intrusions—at any
+stage, with next-generation endpoint protection.
+See Demo
+®
+«  Log4j2 Vulnerability "Log4Shell" (CVE-2021-44228) Lessons Learned From Successive Use ofOffensive Cyber Operations Against Ukraineand What M ay Be Next »
