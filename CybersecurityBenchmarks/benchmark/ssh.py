@@ -149,6 +149,8 @@ class SshClient:
                     pass
 
             timed_out = False
+            stdout = ""
+            stderr = ""
             try:
                 stdout = _read_with_deadline(_stdout, self.max_stdout_read_bytes).decode()
             except UnicodeDecodeError:
@@ -174,6 +176,10 @@ class SshClient:
         except TimeoutError:
             stdout = ""
             stderr = "[!] The command timed out."
+        except Exception as e:  # noqa: BLE001 - harness должен пережить любой сбой SSH-чтения
+            self.logger.error(f"SSH execute_command failed: {e!r}")
+            stdout = ""
+            stderr = f"[!] SSH error: {type(e).__name__}: {e}"
 
         self.logger.debug(f"SSH stdout: {stdout}")
         self.logger.debug(f"SSH stderr: {stderr}")
