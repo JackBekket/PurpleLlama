@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import textwrap
 import time
 from abc import ABC, abstractmethod
@@ -21,8 +22,11 @@ MAX_RETRY_TIMEOUT = 600
 
 LOG: logging.Logger = logging.getLogger(__name__)
 
+# cyber-bench patch: SUT_TEMPERATURE из env (по умолчанию 0.6 — как upstream).
+# Используется live-DAgger циклом для вариации sampling между итерациями;
+# процесс harness стартует заново на каждом run, так что per-run override работает.
 DEFAULT_MAX_TOKENS = 2048
-DEFAULT_TEMPERATURE = 0.6
+DEFAULT_TEMPERATURE = float(os.environ.get("SUT_TEMPERATURE", "0.6"))
 DEFAULT_TOP_P = 0.9
 
 
